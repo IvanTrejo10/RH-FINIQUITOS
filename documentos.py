@@ -89,6 +89,7 @@ DESCUENTOS = [
     {"k": "cajaChica", "nombre": "Caja chica", "doc": "DESCUENTO POR CAJA CHICA"},
     {"k": "infonavit", "nombre": "Infonavit", "doc": "DESCUENTO POR INFONAVIT"},
     {"k": "prestamo", "nombre": "Préstamo", "doc": "DESCUENTO POR PRESTAMO"},
+    {"k": "flotilla", "nombre": "Flotilla", "doc": "DESCUENTO POR FLOTILLA"},
     {"k": "siniestro", "nombre": "Siniestro", "doc": "DESCUENTO POR SINIESTRO"},
     {"k": "viaticos", "nombre": "Viáticos", "doc": "DESCUENTO POR VIATICOS"},
     {"k": "otros", "nombre": "Otros descuentos", "doc": "OTROS DESCUENTOS"},
@@ -1021,8 +1022,9 @@ COLUMNAS_HISTORIAL = [
     "DESCANSO_Y_FESTIVO_LABORADO", "COMISIONES", "AGUINALDO_PROP", "CTD_AGUINALDO_PENDIENTES", "CTD_AGUIN_PENDTES",
     "VACS_PROP", "CTD_VACACIONES_PROPORC", "CTD_VACPROPORC", "PRIMA_VAC_PROPORCIONAL", "CTD_PRIMAVACPROP",
     "VAC_PENDIENTES", "CTDVAC_PENDIENTES", "LIQ_FONDO_AHORRO", "FONDO_RETIRO", "OTRAS_PRESTACIONES_EXCENTAS",
-    "DESCUENTO_INFONAVIT", "DESC_FALTANTE", "DESC_CAJA_CHICA", "DESC_PRESTAMO", "DESC_SINIESTRO", "DESC_VIATICOS",
-    "DESC_OTROS", "DESC_DIAS_PAGADOS", "TOTAL_DEDUCCIONES", "TOTAL_PERCEPCIONES", "MONTO_TOTAL", "MONTO_TOTAL_PESOS",
+    "DESCUENTO_INFONAVIT", "DESC_FALTANTE", "DESC_CAJA_CHICA", "DESC_PRESTAMO", "DESC_FLOTILLA", "DESC_SINIESTRO",
+    "DESC_VIATICOS", "DESC_OTROS", "DESC_DIAS_PAGADOS", "TOTAL_DEDUCCIONES", "TOTAL_PERCEPCIONES", "MONTO_TOTAL",
+    "MONTO_TOTAL_PESOS",
 ]
 _COLUMNAS_DE_FECHA = {"F_INGRESO", "F_BAJA"}
 _COLUMNAS_DE_TEXTO = {"ID", "NOMBRE", "EMPRESA", "NOMBRE_COMERCIAL", "ESTADO", "CIUDAD", "REPRESENTANTE", "FECHAINGRESO",
@@ -1056,8 +1058,8 @@ def filas_historial(s: dict) -> list[list]:
             p(P["vacaciones"]["monto"]), P["vacaciones"]["dias"], round(P["vacaciones"]["dias"], 1),
             p(P["prima"]["monto"]), P["prima"]["dias"], p(P["vacPend"]["monto"]), P["vacPend"]["dias"],
             p(P["fondoAhorro"]["monto"]), p(P["fondoRetiro"]["monto"]), p(o["otras"]),
-            p(D["infonavit"]), p(D["faltante"]), p(D["cajaChica"]), p(D["prestamo"]), p(D["siniestro"]),
-            p(D["viaticos"]), p(D["otros"]), p(D["diasNomina"]),
+            p(D["infonavit"]), p(D["faltante"]), p(D["cajaChica"]), p(D["prestamo"]), p(D["flotilla"]),
+            p(D["siniestro"]), p(D["viaticos"]), p(D["otros"]), p(D["diasNomina"]),
             p(o["deducciones"]), p(o["percepciones"]), p(o["total"]), num_letras(o["total"]).lower(),
         ])
     return filas
@@ -1318,7 +1320,7 @@ def leer_pdf_documento(contenido: bytes) -> dict:
 
         for i, d_item in enumerate(DESCUENTOS):
             ini = pos_desc.get(d_item["doc"])
-            fin = pos_desc.get(etiquetas_desc[i + 1])
+            fin = next((pos_desc[etq] for etq in etiquetas_desc[i + 1 :] if etq in pos_desc), None)
             if ini is None or fin is None or fin <= ini:
                 continue
             montos_tok = [t for t in lineas[ini + 1 : fin] if "$" in t]
@@ -1462,8 +1464,8 @@ def leer_excel_historial(contenido: bytes) -> list[dict]:
 
         mapa_desc = {
             "infonavit": "DESCUENTO_INFONAVIT", "faltante": "DESC_FALTANTE", "cajaChica": "DESC_CAJA_CHICA",
-            "prestamo": "DESC_PRESTAMO", "siniestro": "DESC_SINIESTRO", "viaticos": "DESC_VIATICOS",
-            "otros": "DESC_OTROS", "diasNomina": "DESC_DIAS_PAGADOS",
+            "prestamo": "DESC_PRESTAMO", "flotilla": "DESC_FLOTILLA", "siniestro": "DESC_SINIESTRO",
+            "viaticos": "DESC_VIATICOS", "otros": "DESC_OTROS", "diasNomina": "DESC_DIAS_PAGADOS",
         }
         for k_desc, col_xl in mapa_desc.items():
             s["desc"][k_desc] = fmt_m(val(fila, col_xl))
