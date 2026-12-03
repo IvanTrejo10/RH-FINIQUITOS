@@ -1045,7 +1045,7 @@ def vista_previa(pdf: bytes, nombre: str) -> None:
         b64 = base64.b64encode(pdf).decode("ascii")
         ui.put(
             f'<iframe src="data:application/pdf;base64,{b64}" width="100%" height="680" '
-            f'style="border:1px solid rgba(148,163,184,0.22);border-radius:14px;background:#0B1326;" '
+            f'style="border:1px solid rgba(216,180,254,0.28);border-radius:14px;background:#150A26;" '
             f'title="Vista previa PDF"></iframe>'
         )
 
