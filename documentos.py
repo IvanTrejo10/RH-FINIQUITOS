@@ -452,8 +452,6 @@ def validar(s: dict, firmante: dict | None, documento: str) -> list[tuple[str, s
                 e.append((f"desc.{d['k']}", "Revisa el descuento de " + d["nombre"].lower()))
         if s.get("incluirHora", True) and limpio(s.get("hora")) and not _es_hora(s.get("hora")):
             e.append(("hora", "La hora debe ir como 09:30"))
-        if not e and calcular(s)["opciones"][0]["total"] < 0:
-            e.append(("desc.faltante", "Los descuentos son mayores que las percepciones"))
 
     if documento == "constancia":
         if s.get("incluirRfc", True):
